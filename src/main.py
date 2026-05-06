@@ -22,12 +22,12 @@ def main(experiment: str, setup: str, federated: str, test: bool, collaborative:
                      'p_unused': 0.01,  # Proportion of data left unused between *train_val set* and *test set*
                      'val_part': None,
                      # This is the proportion of *train_val set* that goes into the validation set, not the proportion of all data
-                     'n_splits': 5,  # number of splits in the cross validation
-                     'n_random_reruns': 5,
+                     'n_splits': 2,  # number of splits in the cross validation
+                     'n_random_reruns': 1,
                      'cuda': False,  # It looks like cuda is slower than CPU for me so I enforce using the CPU
                      'benign_prop': 0.0787,
                      # Desired proportion of benign data in the train/validation sets (or None to keep the natural proportions)
-                     'samples_per_device': 100_000}  # Total number of datapoints (train & val + unused + test) for each device.
+                     'samples_per_device': 2000}  # Total number of datapoints (train & val + unused + test) for each device.
 
     # p_test, p_unused and p_train_val are the proportions of *all data* that go into respectively the *test set*, the *unused set*
     # and the *train_val set*.
@@ -56,7 +56,7 @@ def main(experiment: str, setup: str, federated: str, test: bool, collaborative:
     autoencoder_params = {'activation_fn': torch.nn.ELU,
                           'threshold_part': 0.5,
                           'quantile': 0.95,
-                          'epochs': 120,
+                          'epochs': 3,
                           'train_bs': 64,
                           'optimizer': torch.optim.SGD,
                           'lr_scheduler': torch.optim.lr_scheduler.StepLR,
@@ -72,10 +72,11 @@ def main(experiment: str, setup: str, federated: str, test: bool, collaborative:
     # varying_params for the grid searches, or in the configurations_params for the tests.
 
     n_devices = len(all_devices)
+    n_devices = min(2, len(all_devices))
 
     # TODO: Be careful to switch that back to 64 for other aggregation functions
     fedsgd_params = {'train_bs': 8}  # We can divide the batch size by the number of clients to make fedSGD closer to the centralized method
-    fedavg_params = {'federation_rounds': 30,
+    fedavg_params = {'federation_rounds': 2,
                      'gamma_round': 0.75}
 
     federation_params = {'aggregation_function': federated_averaging,
@@ -104,8 +105,10 @@ def main(experiment: str, setup: str, federated: str, test: bool, collaborative:
         Ctp.print("Poisoning params: {}".format(poisoning_params), color='red')
 
     # 9 configurations in which we have 8 clients (each one owns the data from 1 device) and the data from the last device is left unseen.
-    decentralized_configurations = [{'clients_devices': [[i] for i in range(n_devices) if i != test_device],
-                                     'test_devices': [test_device]} for test_device in range(n_devices)]
+    decentralized_configurations = [
+        {'clients_devices': [[0], [1]],
+         'test_devices': [0]}
+    ]
 
     local_configurations = [{'clients_devices': [[known_device]],
                              'test_devices': [i for i in range(n_devices) if i != known_device]}

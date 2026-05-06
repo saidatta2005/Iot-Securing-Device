@@ -27,6 +27,9 @@ src/main19.py
 src/main20.py
 run_all.sh
 
+# Virtual environment
+venv38/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

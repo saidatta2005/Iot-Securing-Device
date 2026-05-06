@@ -6,18 +6,13 @@ from context_printer import Color
 from context_printer import ContextPrinter as Ctp
 from sklearn.model_selection import KFold
 
-all_devices = ['Danmini_Doorbell',
-               'Ecobee_Thermostat',
-               'Ennio_Doorbell',
-               'Philips_B120N10_Baby_Monitor',
-               'Provision_PT_737E_Security_Camera',
-               'Provision_PT_838_Security_Camera',
-               'Samsung_SNH_1011_N_Webcam',
-               'SimpleHome_XCS7_1002_WHT_Security_Camera',
-               'SimpleHome_XCS7_1003_WHT_Security_Camera']
+all_devices = [
+    'Danmini_Doorbell',
+    'Ecobee_Thermostat'
+]
 
 # List of the devices that can be infected by the mirai malware
-mirai_devices = all_devices[0:2] + all_devices[3:6] + all_devices[7:9]
+mirai_devices = all_devices
 
 mirai_attacks = ['ack', 'scan', 'syn', 'udp', 'udpplain']
 gafgyt_attacks = ['combo', 'junk', 'scan', 'tcp', 'udp']
